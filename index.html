@@ -1,0 +1,2753 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>رویداد فرشگرد پاییز کسرا — معماری ناب فرآیندها</title>
+  <!-- Favicon: Official Kasra SVG Data-URI (zero external dependency) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg viewBox='40 150 920 755' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath fill='%2300A8A3' d='M 429 168 L 571 168 L 940 780 L 873 885 L 127 885 L 61 780 L 124 676 L 187 775 L 802 775 L 618 466 L 496 466 L 558 368 L 500 285 L 317 575 L 562 575 L 625 675 L 245 675 L 183 567 Z'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Vazirmatn:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet" />
+
+  <style>
+    /* =====================================================================
+       DARK EXECUTIVE KEYNOTE — VALOR-INSPIRED DESIGN TOKENS
+       ===================================================================== */
+    :root {
+      --bg-deep: #040B14;
+      --bg-mid: #081629;
+      --card-bg: rgba(11, 23, 39, 0.88);
+      --card-bg-elevated: rgba(14, 29, 49, 0.92);
+      --border-hairline: rgba(148, 163, 184, 0.14);
+      --border-strong: rgba(148, 163, 184, 0.24);
+
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+
+      --teal: #00A8A3;
+      --teal-soft: #2DD4BF;
+      --teal-dim: rgba(0, 168, 163, 0.14);
+      --teal-border: rgba(0, 168, 163, 0.42);
+
+      --emerald: #10B981;
+      --emerald-dim: rgba(16, 185, 129, 0.13);
+      --emerald-border: rgba(16, 185, 129, 0.40);
+
+      --amber: #F59E0B;
+      --amber-soft: #FBBF24;
+      --amber-dim: rgba(245, 158, 11, 0.13);
+      --amber-border: rgba(245, 158, 11, 0.40);
+
+      --blue: #3B82F6;
+      --blue-soft: #60A5FA;
+      --blue-dim: rgba(59, 130, 246, 0.13);
+      --blue-border: rgba(59, 130, 246, 0.40);
+
+      --red: #EF4444;
+      --red-soft: #F87171;
+      --red-dim: rgba(239, 68, 68, 0.10);
+      --red-border: rgba(239, 68, 68, 0.48);
+
+      --gold: #F59E0B;
+      --topbar-h: 56px;
+      --radius-lg: 14px;
+      --radius-md: 10px;
+      --shadow-card: 0 12px 34px -10px rgba(0, 0, 0, 0.55);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100vw;
+      height: 100vh;
+      overflow: hidden;
+      background-color: var(--bg-deep);
+      color: var(--text-primary);
+      font-family: 'Vazirmatn', 'IRANSans', 'Segoe UI', Tahoma, sans-serif;
+      font-variant-numeric: tabular-nums;
+      -webkit-font-smoothing: antialiased;
+      line-height: 1.45;
+    }
+
+    /* Ambient Navy-Slate Radial Canvas with Faint Teal/Emerald Corner Glows */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -2;
+      background:
+        radial-gradient(ellipse 46% 38% at 92% 6%, rgba(0, 168, 163, 0.13), transparent 65%),
+        radial-gradient(ellipse 42% 36% at 8% 94%, rgba(16, 185, 129, 0.09), transparent 65%),
+        radial-gradient(ellipse 38% 24% at 50% 0%, rgba(245, 158, 11, 0.05), transparent 70%),
+        radial-gradient(circle at 50% 45%, var(--bg-mid) 0%, var(--bg-deep) 78%);
+      pointer-events: none;
+    }
+
+    /* Subtle Architectural Grid Overlay */
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background-image:
+        linear-gradient(rgba(148, 163, 184, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.025) 1px, transparent 1px);
+      background-size: 64px 64px;
+      pointer-events: none;
+    }
+
+    button {
+      font-family: inherit;
+      color: inherit;
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* =====================================================================
+       FIXED TOP NAVIGATION BAR (56px)
+       ===================================================================== */
+    .topbar {
+      position: fixed;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: var(--topbar-h);
+      background: rgba(6, 16, 30, 0.90);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-hairline);
+      z-index: 60;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 22px;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .brand-logo {
+      width: 28px;
+      height: 23px;
+      color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .brand-divider {
+      width: 1px;
+      height: 16px;
+      background: var(--border-strong);
+      margin: 0 2px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .nav-tabs {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      background: rgba(4, 11, 20, 0.72);
+      border: 1px solid var(--border-hairline);
+      padding: 4px;
+      border-radius: 10px;
+    }
+
+    .nav-tab {
+      padding: 5px 11px;
+      border-radius: 7px;
+      font-size: 11.8px;
+      font-weight: 600;
+      color: var(--text-muted);
+      transition: all 180ms ease;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover {
+      color: var(--text-primary);
+      background: rgba(148, 163, 184, 0.08);
+    }
+
+    .nav-tab.active {
+      color: #FFFFFF;
+      background: linear-gradient(135deg, rgba(0, 168, 163, 0.28), rgba(16, 185, 129, 0.18));
+      border: 1px solid var(--teal-border);
+      box-shadow: 0 0 12px rgba(0, 168, 163, 0.15);
+    }
+
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .slide-indicator {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      padding: 0 6px;
+    }
+
+    .icon-btn {
+      height: 30px;
+      min-width: 30px;
+      padding: 0 8px;
+      border-radius: 7px;
+      border: 1px solid var(--border-hairline);
+      background: rgba(11, 23, 39, 0.85);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      transition: all 150ms ease;
+    }
+
+    .icon-btn:hover:not(:disabled) {
+      border-color: var(--teal-border);
+      color: var(--teal-soft);
+      background: var(--teal-dim);
+    }
+
+    .icon-btn:disabled {
+      opacity: 0.32;
+      cursor: not-allowed;
+    }
+
+    .kbd {
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(4, 11, 20, 0.85);
+      border: 1px solid var(--border-hairline);
+      padding: 0 4px;
+      border-radius: 4px;
+      font-family: monospace;
+    }
+
+    /* =====================================================================
+       PRESENTATION STAGE & SLIDES
+       ===================================================================== */
+    .stage {
+      position: fixed;
+      top: var(--topbar-h);
+      right: 0;
+      bottom: 0;
+      left: 0;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 18px 28px;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transform: translateY(12px);
+      transition: opacity 280ms var(--ease), transform 340ms var(--ease), visibility 0s linear 280ms;
+    }
+
+    .slide.active {
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      transform: translateY(0);
+      transition: opacity 320ms var(--ease), transform 360ms var(--ease), visibility 0s linear 0s;
+    }
+
+    .slide-inner {
+      width: 100%;
+      max-width: 1380px;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border-hairline);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+    }
+
+    .slide-header {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 14px;
+      flex-shrink: 0;
+    }
+
+    .eyebrow {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--teal-soft);
+      letter-spacing: 0.01em;
+      margin-bottom: 3px;
+    }
+
+    .slide-title {
+      font-size: clamp(19px, 1.85vw, 26px);
+      font-weight: 800;
+      color: var(--text-primary);
+      line-height: 1.25;
+      letter-spacing: -0.015em;
+    }
+
+    .slide-sub {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      margin-top: 3px;
+    }
+
+    /* =====================================================================
+       SLIDE 1 — آغاز (OPENING HERO — SPACIOUS + LARGER DATE + BOTTOM CREDIT)
+       ===================================================================== */
+    .s1-container {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 28px 32px 18px;
+      text-align: center;
+    }
+
+    .s1-upper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      flex: 1;
+      width: 100%;
+    }
+
+    .s1-event-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 18px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(245, 158, 11, 0.14), rgba(0, 168, 163, 0.10));
+      border: 1px solid rgba(245, 158, 11, 0.38);
+      color: #FCD34D;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .s1-logo-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 4px 0;
+    }
+
+    .s1-logo-wrap::before {
+      content: "";
+      position: absolute;
+      width: 140px;
+      height: 110px;
+      background: radial-gradient(circle, rgba(0, 168, 163, 0.28) 0%, transparent 72%);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    .s1-hero-logo {
+      width: 82px;
+      height: 68px;
+      color: var(--teal);
+      filter: drop-shadow(0 0 18px rgba(0, 168, 163, 0.45));
+    }
+
+    .s1-start-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 22px;
+      border-radius: 999px;
+      background: rgba(0, 168, 163, 0.10);
+      border: 1px solid var(--teal-border);
+      color: #E2E8F0;
+      font-size: 15.5px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .s1-title {
+      font-size: clamp(28px, 3vw, 44px);
+      font-weight: 900;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      background: linear-gradient(180deg, #FFFFFF 0%, #CBD5E1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .s1-subtitle {
+      white-space: nowrap;
+      font-size: clamp(13px, 1.15vw, 17px);
+      color: var(--text-secondary);
+      font-weight: 500;
+    }
+
+    .s1-scope-tag {
+      font-size: 14px;
+      color: var(--text-muted);
+      font-weight: 600;
+      margin-top: -6px;
+    }
+
+    .s1-kpis {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+      width: 100%;
+      max-width: 980px;
+      margin-top: 10px;
+    }
+
+    .s1-kpi {
+      padding: 18px 20px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .s1-kpi::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 3px;
+    }
+
+    .s1-kpi.k-amber::before   { background: var(--amber); }
+    .s1-kpi.k-teal::before    { background: var(--teal); }
+    .s1-kpi.k-emerald::before { background: var(--emerald); }
+    .s1-kpi.k-blue::before    { background: var(--blue); }
+
+    .s1-kpi-val {
+      font-size: clamp(22px, 2vw, 28px);
+      font-weight: 900;
+      line-height: 1.2;
+      margin-bottom: 4px;
+    }
+
+    .s1-kpi.k-amber .s1-kpi-val   { color: var(--amber-soft); }
+    .s1-kpi.k-teal .s1-kpi-val    { color: var(--teal-soft); }
+    .s1-kpi.k-emerald .s1-kpi-val { color: var(--emerald); }
+    .s1-kpi.k-blue .s1-kpi-val    { color: var(--blue-soft); }
+
+    .s1-kpi-lbl {
+      font-size: 12.5px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .s1-cta-btn {
+      margin-top: 8px;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 30px;
+      border-radius: 11px;
+      background: linear-gradient(135deg, var(--teal), var(--emerald));
+      color: #041219;
+      font-size: 14.5px;
+      font-weight: 800;
+      box-shadow: 0 10px 26px -6px rgba(0, 168, 163, 0.45);
+      transition: transform 180ms ease, box-shadow 180ms ease;
+    }
+
+    .s1-cta-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 14px 30px -6px rgba(16, 185, 129, 0.52);
+    }
+
+    .s1-footer-credit {
+      flex-shrink: 0;
+      padding-top: 10px;
+      font-size: 13px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .s1-footer-credit strong {
+      color: #E2E8F0;
+      font-weight: 700;
+    }
+
+    /* =====================================================================
+       SLIDE 2 — چارچوب معماری ناب (SINGLE-LINE FLOW TITLES + RED BOUNDARY)
+       ===================================================================== */
+    .s2-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      width: 100%;
+    }
+
+    .s2-zones-wrap {
+      display: flex;
+      align-items: stretch;
+      gap: 0;
+      width: 100%;
+    }
+
+    .zone-in {
+      flex: 4.15;
+      background: rgba(16, 185, 129, 0.03);
+      border: 1px solid rgba(16, 185, 129, 0.22);
+      border-top: 2px solid rgba(16, 185, 129, 0.65);
+      border-radius: 14px;
+      padding: 14px 14px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .zone-label-in {
+      font-size: 11.5px;
+      font-weight: 700;
+      color: var(--emerald);
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .zone-grid-4 {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr auto 1.15fr;
+      align-items: stretch;
+      gap: 8px;
+      width: 100%;
+    }
+
+    .zone-divider {
+      position: relative;
+      width: 28px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .zone-divider::before {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-left: 2px dashed var(--red);
+    }
+
+    .zone-divider-pill {
+      position: relative;
+      z-index: 2;
+      background: #230A0E;
+      border: 1px solid var(--red);
+      color: #FCA5A5;
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 6px 5px;
+      border-radius: 8px;
+      text-align: center;
+      line-height: 1.35;
+      white-space: nowrap;
+      box-shadow: 0 0 16px rgba(239, 68, 68, 0.28);
+    }
+
+    .zone-out {
+      flex: 1.08;
+      background: rgba(239, 68, 68, 0.08);
+      border: 1px solid rgba(239, 68, 68, 0.45);
+      border-top: 2px solid var(--red);
+      border-radius: 14px;
+      padding: 14px 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .zone-label-out {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--red-soft);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .flow-card {
+      background: var(--card-bg-elevated);
+      border: 1px solid var(--border-hairline);
+      border-radius: 11px;
+      padding: 16px 10px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .flow-card.is-out {
+      flex: 1;
+      background: rgba(34, 12, 16, 0.72);
+      border-color: rgba(239, 68, 68, 0.42);
+    }
+
+    .flow-step-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: fit-content;
+      padding: 2px 9px;
+      border-radius: 6px;
+      font-size: 10.5px;
+      font-weight: 800;
+      background: var(--teal-dim);
+      color: var(--teal-soft);
+      border: 1px solid var(--teal-border);
+    }
+
+    .flow-card.is-out .flow-step-badge {
+      background: rgba(239, 68, 68, 0.16);
+      color: #FCA5A5;
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
+    .flow-title {
+      font-size: clamp(11px, 0.9vw, 13.5px);
+      font-weight: 800;
+      color: var(--text-primary);
+      white-space: nowrap;
+      line-height: 1.4;
+    }
+
+    .flow-card.is-out .flow-title {
+      color: #FEE2E2;
+    }
+
+    .flow-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .flow-card.is-out .flow-sub {
+      color: #FCA5A5;
+      opacity: 0.88;
+    }
+
+    .flow-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--teal);
+      font-size: 15px;
+      font-weight: 800;
+      opacity: 0.75;
+    }
+
+    /* 3 Action Waves (Green / Orange / Blue) */
+    .waves-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+
+    .wave-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      border-top-width: 3px;
+    }
+
+    .wave-card.w-green  { border-top-color: var(--emerald); }
+    .wave-card.w-orange { border-top-color: var(--amber); }
+    .wave-card.w-blue   { border-top-color: var(--blue); }
+
+    .wave-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      width: fit-content;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .w-green .wave-badge  { background: var(--emerald-dim); border: 1px solid var(--emerald-border); color: var(--emerald); }
+    .w-orange .wave-badge { background: var(--amber-dim);   border: 1px solid var(--amber-border);   color: var(--amber-soft); }
+    .w-blue .wave-badge   { background: var(--blue-dim);    border: 1px solid var(--blue-border);    color: var(--blue-soft); }
+
+    .wave-desc {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    /* Single-Line Emphasis Strip */
+    .s2-emphasis {
+      text-align: center;
+      white-space: nowrap;
+      padding: 11px 24px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(16, 185, 129, 0.08), rgba(0, 168, 163, 0.14), rgba(16, 185, 129, 0.08));
+      border: 1px solid var(--emerald-border);
+      color: #6EE7B7;
+      font-size: clamp(12px, 1vw, 14px);
+      font-weight: 700;
+      margin: 0 auto;
+    }
+
+    /* =====================================================================
+       SLIDE 3 — گزارش میدانی (FORMAL STATS & CLEAN 4x2 DEPT GRID)
+       ===================================================================== */
+    .s3-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      width: 100%;
+    }
+
+    .s3-kpis {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px;
+    }
+
+    .s3-kpi {
+      padding: 18px 14px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .s3-kpi-val {
+      font-size: clamp(20px, 1.9vw, 26px);
+      font-weight: 900;
+      color: var(--teal-soft);
+    }
+
+    .s3-kpi-lbl {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .s3-depts-card {
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .card-section-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .s3-depts-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+    }
+
+    .dept-tile {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 14px 16px;
+      border-radius: 10px;
+      background: rgba(6, 16, 30, 0.72);
+      border: 1px solid var(--border-hairline);
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+
+    .dept-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--teal-dim);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-soft);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .s3-tool-card {
+      padding: 16px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-color: var(--blue-border);
+      background: linear-gradient(90deg, rgba(59, 130, 246, 0.08), rgba(11, 23, 39, 0.88));
+    }
+
+    .s3-tool-text {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .s3-hub-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 18px;
+      border-radius: 9px;
+      background: var(--blue);
+      color: #FFFFFF;
+      font-size: 12.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: background 160ms ease;
+    }
+
+    .s3-hub-btn:hover {
+      background: #2563EB;
+    }
+
+    /* =====================================================================
+       SLIDE 4 — پیشرفت پروژه (RADIAL GAUGE + FUNNEL + FORECAST + MATRIX)
+       ===================================================================== */
+    .s4-layout {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      width: 100%;
+    }
+
+    .s4-top {
+      display: grid;
+      grid-template-columns: 0.9fr 1.6fr 1fr;
+      gap: 12px;
+    }
+
+    .gauge-card {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .gauge-ring {
+      position: relative;
+      width: 86px;
+      height: 86px;
+      flex-shrink: 0;
+    }
+
+    .gauge-ring svg {
+      width: 100%;
+      height: 100%;
+      transform: rotate(-90deg);
+    }
+
+    .gauge-val {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 17px;
+      font-weight: 900;
+      color: var(--emerald);
+    }
+
+    .gauge-info h4 {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .gauge-info p {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.5;
+    }
+
+    .funnel-card {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .f-row {
+      display: grid;
+      grid-template-columns: 112px 1fr 68px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .f-row-lbl {
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .f-track {
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .f-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--teal), var(--emerald));
+      width: 0;
+      transition: width 700ms var(--ease);
+    }
+
+    .f-fill.is-amber {
+      background: linear-gradient(90deg, var(--amber), var(--amber-soft));
+    }
+
+    .f-fill.is-red {
+      background: var(--red);
+    }
+
+    .f-count {
+      font-size: 10.8px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: left;
+      white-space: nowrap;
+    }
+
+    .f-scope-sep {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0;
+    }
+
+    .f-scope-sep::before, .f-scope-sep::after {
+      content: "";
+      flex: 1;
+      border-top: 1.5px dashed var(--red);
+    }
+
+    .f-scope-sep span {
+      font-size: 9.5px;
+      font-weight: 800;
+      color: var(--red-soft);
+      white-space: nowrap;
+    }
+
+    .forecast-card {
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 6px;
+      border-color: var(--teal-border);
+      background: linear-gradient(155deg, rgba(0, 168, 163, 0.10), rgba(11, 23, 39, 0.90));
+    }
+
+    .fc-badge {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--teal-soft);
+    }
+
+    .fc-val {
+      font-size: clamp(19px, 1.7vw, 24px);
+      font-weight: 900;
+      color: #FFFFFF;
+    }
+
+    .fc-desc {
+      font-size: 11px;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    /* 9-Process Pipeline Matrix */
+    .matrix-card {
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .matrix-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-pills {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .filter-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-muted);
+      background: rgba(4, 11, 20, 0.65);
+      border: 1px solid var(--border-hairline);
+      transition: all 150ms ease;
+    }
+
+    .filter-pill:hover {
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .filter-pill.active {
+      background: var(--teal-dim);
+      border-color: var(--teal-border);
+      color: var(--teal-soft);
+    }
+
+    .m-table-head, .m-row {
+      display: grid;
+      grid-template-columns: 1.9fr repeat(5, 0.55fr) 0.72fr;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .m-table-head {
+      padding: 4px 10px;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      text-align: center;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .m-table-head > div:first-child {
+      text-align: right;
+    }
+
+    .m-col-6 {
+      color: var(--red-soft);
+      border-right: 2px dashed var(--red);
+      padding-right: 6px;
+    }
+
+    .m-rows {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .m-row {
+      padding: 5.5px 10px;
+      border-radius: 8px;
+      background: rgba(6, 16, 30, 0.64);
+      border: 1px solid rgba(148, 163, 184, 0.08);
+      font-size: 12px;
+    }
+
+    .m-row:hover {
+      background: rgba(14, 29, 49, 0.85);
+      border-color: rgba(148, 163, 184, 0.22);
+    }
+
+    .m-proc-name {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .jump-results-btn {
+      padding: 2px 8px;
+      border-radius: 6px;
+      background: var(--teal-dim);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-soft);
+      font-size: 10px;
+      font-weight: 800;
+      transition: all 150ms ease;
+      white-space: nowrap;
+    }
+
+    .jump-results-btn:hover {
+      background: var(--teal);
+      color: #041219;
+    }
+
+    .m-cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .m-cell-6 {
+      border-right: 2px dashed var(--red);
+      padding-right: 6px;
+      color: var(--text-dim);
+      font-weight: 700;
+    }
+
+    .node {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10.5px;
+      font-weight: 900;
+    }
+
+    .node.done {
+      background: rgba(16, 185, 129, 0.18);
+      border: 1.5px solid var(--emerald);
+      color: var(--emerald);
+    }
+
+    .node.wip {
+      background: rgba(245, 158, 11, 0.18);
+      border: 1.5px solid var(--amber);
+      color: var(--amber-soft);
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.35);
+    }
+
+    .node.wait {
+      border: 1.5px solid rgba(148, 163, 184, 0.28);
+      color: var(--text-dim);
+    }
+
+    /* =====================================================================
+       SLIDE 5 — نمایی از نتایج پروژه (PR-06 + STACKED VERTICAL 5D RADAR)
+       ===================================================================== */
+    .s5-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pdf-pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 7px 14px;
+      border-radius: 9px;
+      font-size: 11.8px;
+      font-weight: 700;
+      white-space: nowrap;
+      transition: all 150ms ease;
+    }
+
+    .pdf-pill-btn.primary {
+      background: var(--amber-dim);
+      border: 1px solid var(--amber-border);
+      color: var(--amber-soft);
+    }
+
+    .pdf-pill-btn.primary:hover {
+      background: var(--amber);
+      color: #040B14;
+    }
+
+    .pdf-pill-btn.secondary {
+      background: rgba(11, 23, 39, 0.88);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+    }
+
+    .pdf-pill-btn.secondary:hover {
+      border-color: var(--teal-border);
+      color: var(--teal-soft);
+    }
+
+    .s5-grid {
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 16px;
+      height: calc(100% - 62px);
+      min-height: 0;
+    }
+
+    .s5-right-col {
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+      min-height: 0;
+    }
+
+    .s5-kpis-2x2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .s5-kpi {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .s5-kpi-val {
+      font-size: clamp(18px, 1.55vw, 22px);
+      font-weight: 900;
+      line-height: 1.2;
+    }
+
+    .s5-kpi-val.c-em    { color: var(--emerald); }
+    .s5-kpi-val.c-blue  { color: var(--blue-soft); }
+    .s5-kpi-val.c-amber { color: var(--amber-soft); }
+
+    .s5-kpi-lbl {
+      font-size: 11.8px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .s5-card {
+      padding: 13px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .s5-card-title {
+      font-size: 12.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .val-bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .val-bar-lbl {
+      font-size: 11.2px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .val-bar-track {
+      display: flex;
+      align-items: center;
+      height: 24px;
+      border-radius: 7px;
+      overflow: hidden;
+      gap: 2px;
+    }
+
+    .seg {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 800;
+      color: #FFFFFF;
+    }
+
+    .seg.va  { background: var(--emerald); }
+    .seg.bva { background: var(--blue); }
+    .seg.nva { background: #EA580C; }
+
+    .seg-removed {
+      height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: var(--teal-soft);
+      border: 1.5px dashed rgba(45, 212, 191, 0.45);
+      border-radius: 6px;
+      background: rgba(0, 168, 163, 0.06);
+      white-space: nowrap;
+    }
+
+    /* Color Dots Legend ONLY — NO percentages */
+    .color-legend {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+      padding-top: 2px;
+    }
+
+    .color-legend span {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    /* 3 Action Waves Compact Bar */
+    .waves-seg-bar {
+      display: flex;
+      height: 10px;
+      border-radius: 999px;
+      overflow: hidden;
+      gap: 2px;
+    }
+
+    .waves-chips {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .w-chip {
+      padding: 6px 8px;
+      border-radius: 8px;
+      text-align: center;
+      font-size: 11px;
+      font-weight: 700;
+    }
+
+    .w-chip.g { background: var(--emerald-dim); border: 1px solid var(--emerald-border); color: var(--emerald); }
+    .w-chip.o { background: var(--amber-dim);   border: 1px solid var(--amber-border);   color: var(--amber-soft); }
+    .w-chip.b { background: var(--blue-dim);    border: 1px solid var(--blue-border);    color: var(--blue-soft); }
+
+    /* Root Causes Compact List */
+    .rc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rc-item {
+      display: grid;
+      grid-template-columns: 148px 1fr 78px;
+      align-items: center;
+      gap: 8px;
+      font-size: 11px;
+    }
+
+    .rc-name {
+      color: var(--text-secondary);
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .rc-track {
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.14);
+      overflow: hidden;
+    }
+
+    .rc-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--amber), var(--red-soft));
+    }
+
+    .rc-val {
+      text-align: left;
+      color: var(--text-muted);
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .rc-footer-chips {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding-top: 6px;
+      border-top: 1px solid var(--border-hairline);
+      font-size: 11px;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .rc-footer-chips strong {
+      color: var(--teal-soft);
+    }
+
+    /* LEFT COLUMN — 5D HEALTH RADAR (STACKED VERTICALLY: RADAR TOP, BARS BOTTOM) */
+    .radar-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 14px 18px;
+      min-height: 0;
+    }
+
+    .radar-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border-hairline);
+      flex-shrink: 0;
+    }
+
+    .radar-head-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .radar-head-sub {
+      font-size: 10.8px;
+      color: var(--red-soft);
+      font-weight: 600;
+      margin-top: 2px;
+    }
+
+    .radar-badges {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .radar-score-pill {
+      padding: 3px 10px;
+      border-radius: 999px;
+      background: rgba(4, 11, 20, 0.85);
+      border: 1px solid var(--border-strong);
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .radar-plus-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 11px;
+      font-weight: 800;
+    }
+
+    /* TOP: Centered Pentagon Radar Container */
+    .radar-stage {
+      position: relative;
+      height: 215px;
+      max-width: 430px;
+      width: 100%;
+      margin: 4px auto 0;
+      flex-shrink: 0;
+    }
+
+    .radar-stage svg {
+      height: 186px;
+      width: 186px;
+      display: block;
+      margin: 18px auto 0;
+    }
+
+    .r-lbl {
+      position: absolute;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 2px;
+      text-align: center;
+      pointer-events: none;
+    }
+
+    .r-lbl-t {
+      font-size: 10.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .r-lbl-p {
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: rgba(4, 11, 20, 0.90);
+      border: 1px solid var(--border-hairline);
+      font-size: 9.5px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .r-lbl-p .red { color: var(--red-soft); }
+    .r-lbl-p .em  { color: var(--emerald); }
+
+    /* Precise Positions Around Pentagon */
+    .r-pos-0 { top: -2px; left: 50%; transform: translateX(-50%); }
+    .r-pos-1 { top: 58px; right: 12px; }
+    .r-pos-2 { bottom: -4px; right: 44px; }
+    .r-pos-3 { bottom: -4px; left: 44px; }
+    .r-pos-4 { top: 58px; left: 12px; }
+
+    .radar-legend {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      font-size: 10.5px;
+      font-weight: 700;
+      margin: 8px 0 6px;
+      flex-shrink: 0;
+    }
+
+    .radar-legend .red { color: var(--red-soft); }
+    .radar-legend .em  { color: var(--emerald); }
+
+    /* BOTTOM: 5 Axis Comparison Bars Strictly BELOW Radar */
+    .radar-bars-section {
+      border-top: 1px solid rgba(148, 163, 184, 0.12);
+      padding-top: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .radar-bars-title {
+      font-size: 12px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .radar-bars-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .rb-row {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+
+    .rb-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 10.8px;
+    }
+
+    .rb-name {
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .rb-nums {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 800;
+    }
+
+    .rb-nums .red { color: var(--red-soft); }
+    .rb-nums .em  { color: var(--emerald); }
+
+    .rb-badge {
+      padding: 0 6px;
+      border-radius: 999px;
+      background: var(--emerald-dim);
+      border: 1px solid var(--emerald-border);
+      color: var(--emerald);
+      font-size: 9.8px;
+      font-weight: 800;
+    }
+
+    .rb-tracks {
+      display: flex;
+      flex-direction: column;
+      gap: 2.5px;
+    }
+
+    .rb-track {
+      height: 5px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.13);
+      overflow: hidden;
+    }
+
+    .rb-fill-red {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--red);
+      width: 0;
+      transition: width 650ms var(--ease);
+    }
+
+    .rb-fill-em {
+      height: 100%;
+      border-radius: 999px;
+      background: var(--emerald);
+      width: 0;
+      transition: width 750ms var(--ease);
+    }
+
+    /* =====================================================================
+       SLIDE 6 — گام بعدی (TWO PARALLEL TRACKS + SINGLE RESTART BUTTON)
+       ===================================================================== */
+    .s6-layout {
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 28px;
+      width: 100%;
+    }
+
+    .s6-cards {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 22px;
+    }
+
+    .track-card {
+      padding: 26px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .track-card::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: 0;
+      left: 0;
+      height: 4px;
+    }
+
+    .track-card.t-arch {
+      border-color: var(--teal-border);
+      background: linear-gradient(180deg, rgba(0, 168, 163, 0.10), rgba(11, 23, 39, 0.90) 45%);
+    }
+    .track-card.t-arch::before { background: linear-gradient(90deg, var(--teal), var(--emerald)); }
+
+    .track-card.t-client {
+      border-color: var(--red-border);
+      background: linear-gradient(180deg, rgba(239, 68, 68, 0.10), rgba(11, 23, 39, 0.90) 45%);
+    }
+    .track-card.t-client::before { background: linear-gradient(90deg, var(--red), var(--amber)); }
+
+    .track-badge {
+      width: fit-content;
+      padding: 5px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .t-arch .track-badge {
+      background: var(--teal-dim);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-soft);
+    }
+
+    .t-client .track-badge {
+      background: rgba(239, 68, 68, 0.14);
+      border: 1px solid var(--red-border);
+      color: #FCA5A5;
+    }
+
+    .track-steps {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+    }
+
+    .track-steps li {
+      display: flex;
+      align-items: flex-start;
+      gap: 11px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+    }
+
+    .t-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11.5px;
+      font-weight: 800;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+
+    .t-arch .t-num   { background: var(--teal-dim); border: 1px solid var(--teal-border); color: var(--teal-soft); }
+    .t-client .t-num { background: rgba(239, 68, 68, 0.15); border: 1px solid var(--red-border); color: #FCA5A5; }
+
+    .s6-restart-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .btn-restart {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 32px;
+      border-radius: 999px;
+      background: var(--card-bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-primary);
+      font-size: 14px;
+      font-weight: 800;
+      transition: all 180ms ease;
+    }
+
+    .btn-restart:hover {
+      border-color: var(--teal-border);
+      background: var(--teal-dim);
+      color: var(--teal-soft);
+      transform: translateY(-1px);
+    }
+
+    /* =====================================================================
+       OVERVIEW GRID MODAL (G) & TOAST
+       ===================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 7, 14, 0.86);
+      backdrop-filter: blur(10px);
+      z-index: 100;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+    }
+
+    .modal-overlay.open {
+      display: flex;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 900px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .modal-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+
+    .mini-slide {
+      padding: 18px 16px;
+      border-radius: 11px;
+      background: rgba(6, 16, 30, 0.84);
+      border: 1px solid var(--border-hairline);
+      text-align: right;
+      transition: all 160ms ease;
+    }
+
+    .mini-slide:hover, .mini-slide.active {
+      border-color: var(--teal-border);
+      background: var(--teal-dim);
+    }
+
+    .mini-num {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--teal-soft);
+      margin-bottom: 4px;
+    }
+
+    .mini-title {
+      font-size: 13.5px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 22px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: rgba(11, 23, 39, 0.96);
+      border: 1px solid var(--teal-border);
+      color: var(--teal-soft);
+      padding: 9px 20px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 220ms ease;
+      z-index: 120;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* =====================================================================
+       RESPONSIVE SAFE FALLBACK (BELOW 1024px WIDTH OR 670px HEIGHT)
+       ===================================================================== */
+    @media (max-height: 750px) {
+      .slide { padding: 10px 22px; }
+      .slide-header { margin-bottom: 8px; }
+      .s1-container { padding: 16px 24px 12px; }
+      .s1-upper { gap: 12px; }
+      .radar-stage { height: 190px; }
+      .radar-stage svg { height: 164px; width: 164px; margin-top: 14px; }
+      .radar-bars-section { padding-top: 6px; gap: 4px; }
+      .radar-bars-list { gap: 4px; }
+    }
+
+    @media (max-width: 1024px), (max-height: 670px) {
+      html, body { overflow: auto; height: auto; min-height: 100vh; }
+      .stage { position: static; padding-top: var(--topbar-h); overflow: visible; }
+      .slide { position: relative; display: none; min-height: calc(100vh - var(--topbar-h)); padding: 18px 16px; }
+      .slide.active { display: flex; }
+      .nav-tabs { display: none; }
+      .s1-kpis, .s3-kpis, .s3-depts-grid { grid-template-columns: repeat(2, 1fr); }
+      .s4-top, .s5-grid, .s6-cards, .waves-grid { grid-template-columns: 1fr; }
+      .s2-zones-wrap, .zone-grid-4 { display: flex; flex-direction: column; }
+      .zone-divider { width: 100%; height: 32px; }
+      .zone-divider::before { top: 50%; left: 0; right: 0; bottom: auto; transform: none; border-left: none; border-top: 2px dashed var(--red); }
+      .s1-subtitle, .s2-emphasis, .flow-title { white-space: normal; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       TOP NAVIGATION BAR (56px)
+       ===================================================================== -->
+  <header class="topbar">
+    <!-- Right: Official Kasra Logo + Title -->
+    <div class="brand" id="brandHome" title="بازگشت به اسلاید آغاز">
+      <svg class="brand-logo" viewBox="40 150 920 755" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-label="لوگوی شرکت مهندسی کسرا">
+        <path d="M 429 168 L 571 168 L 940 780 L 873 885 L 127 885 L 61 780 L 124 676 L 187 775 L 802 775 L 618 466 L 496 466 L 558 368 L 500 285 L 317 575 L 562 575 L 625 675 L 245 675 L 183 567 Z"/>
+      </svg>
+      <span class="brand-title">شرکت مهندسی کسرا</span>
+      <span class="brand-divider"></span>
+      <span class="brand-sub">معماری ناب فرآیندها</span>
+    </div>
+
+    <!-- Center: 6 Slide Tabs -->
+    <nav class="nav-tabs" aria-label="ناوبری اسلایدها">
+      <button class="nav-tab active" data-slide="0">آغاز</button>
+      <button class="nav-tab" data-slide="1">چارچوب معماری ناب</button>
+      <button class="nav-tab" data-slide="2">گزارش میدانی</button>
+      <button class="nav-tab" data-slide="3">پیشرفت پروژه</button>
+      <button class="nav-tab" data-slide="4">نمایی از نتایج پروژه</button>
+      <button class="nav-tab" data-slide="5">گام بعدی</button>
+    </nav>
+
+    <!-- Left: Indicator, Prev/Next, Grid (G), Fullscreen (F) -->
+    <div class="topbar-controls">
+      <span class="slide-indicator" id="slideIndicator">۱ / ۶</span>
+      <button class="icon-btn" id="btnPrev" title="اسلاید قبلی (ArrowRight)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="9 18 15 12 9 6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnNext" title="اسلاید بعدی (ArrowLeft / Space)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="15 18 9 12 15 6"/></svg>
+      </button>
+      <button class="icon-btn" id="btnGrid" title="نمای شبکه‌ای اسلایدها (G)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+        <span class="kbd">G</span>
+      </button>
+      <button class="icon-btn" id="btnFullscreen" title="تمام‌صفحه (F)">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/></svg>
+        <span class="kbd">F</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- =====================================================================
+       PRESENTATION STAGE
+       ===================================================================== -->
+  <main class="stage">
+
+    <!-- SLIDE 1: آغاز -->
+    <section class="slide active" id="slide-0">
+      <div class="s1-container">
+        <div class="s1-upper">
+          <div class="s1-event-pill">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#F59E0B" aria-hidden="true">
+              <path d="M17 8C8 10 5.9 16.17 3.82 21.34l1.89.66.95-2.3c.48.17.98.3 1.34.3C19 20 22 3 22 3c-1 2-8 2.25-13 3.25S2 11.5 2 13.5s1.75 3.75 1.75 3.75C7 8 17 8 17 8z"/>
+            </svg>
+            <span>رویداد فرشگرد پاییز کسرا</span>
+          </div>
+
+          <div class="s1-logo-wrap">
+            <svg class="s1-hero-logo" viewBox="40 150 920 755" xmlns="http://www.w3.org/2000/svg" fill="currentColor" aria-label="لوگوی رسمی شرکت مهندسی کسرا">
+              <path d="M 429 168 L 571 168 L 940 780 L 873 885 L 127 885 L 61 780 L 124 676 L 187 775 L 802 775 L 618 466 L 496 466 L 558 368 L 500 285 L 317 575 L 562 575 L 625 675 L 245 675 L 183 567 Z"/>
+            </svg>
+          </div>
+
+          <div class="s1-start-pill">آغاز پروژه: ۱۴۰۵/۰۸/۲۳</div>
+
+          <h1 class="s1-title">معماری ناب و اهرم‌محور فرآیندها</h1>
+
+          <p class="s1-subtitle">گزارش پیشرفت پروژه معماری ناب فرآیندها؛ تمرکز جراحی روی ۲۰٪ نقاط اهرمی برای خلق بیشترین اثر عملیاتی در کوتاه‌ترین زمان</p>
+
+          <div class="s1-scope-tag">حوزه منابع انسانی / مالی / اداری</div>
+
+          <div class="s1-kpis">
+            <div class="card s1-kpi k-amber">
+              <div class="s1-kpi-val">۱.۵ ماه</div>
+              <div class="s1-kpi-lbl">اجرای میدانی و تحلیلی</div>
+            </div>
+            <div class="card s1-kpi k-teal">
+              <div class="s1-kpi-val">۹ فرآیند</div>
+              <div class="s1-kpi-lbl">کشف و تحلیل‌شده</div>
+            </div>
+            <div class="card s1-kpi k-emerald">
+              <div class="s1-kpi-val">۷۵.۶٪</div>
+              <div class="s1-kpi-lbl">پیشرفت وزنی معماری</div>
+            </div>
+            <div class="card s1-kpi k-blue">
+              <div class="s1-kpi-val">۱۹ جلسه</div>
+              <div class="s1-kpi-lbl">۶۷ نفرساعت مشارکت</div>
+            </div>
+          </div>
+
+          <button class="s1-cta-btn" id="btnStart">
+            <span>شروع ارائه ←</span>
+          </button>
+        </div>
+
+        <footer class="s1-footer-credit">
+          مشاور و معمار پروژه: <strong>مهندس شهاب خانعلی زاده</strong>
+        </footer>
+      </div>
+    </section>
+
+    <!-- SLIDE 2: چارچوب معماری ناب -->
+    <section class="slide" id="slide-1">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">چارچوب معماری ناب</div>
+            <h2 class="slide-title">منطق ناب‌سازی اهرم‌محور و مرز شفاف قلمرو پروژه</h2>
+          </div>
+        </div>
+
+        <div class="s2-layout">
+          <div class="s2-zones-wrap">
+            <!-- IN-SCOPE ZONE (Cards 1–4) -->
+            <div class="zone-in">
+              <div class="zone-label-in">
+                <i class="dot" style="background:var(--emerald)"></i>
+                <span>قلمرو پروژه معماری ناب (در تعهد مشاور)</span>
+              </div>
+              <div class="zone-grid-4">
+                <div class="flow-card">
+                  <span class="flow-step-badge">گام ۱</span>
+                  <div class="flow-title">کشف وضع موجود و تحلیل ناب</div>
+                  <div class="flow-sub">شناسایی مصادیق اتلاف و گلوگاه‌ها</div>
+                </div>
+                <div class="flow-arrow">←</div>
+                <div class="flow-card">
+                  <span class="flow-step-badge">گام ۲</span>
+                  <div class="flow-title">انتخاب ۲۰٪ نقاط اهرمی</div>
+                  <div class="flow-sub">تمرکز جراحی روی نقاط با بیشترین اثر</div>
+                </div>
+                <div class="flow-arrow">←</div>
+                <div class="flow-card">
+                  <span class="flow-step-badge">گام ۳</span>
+                  <div class="flow-title">طراحی فرآیند مطلوب (To-Be)</div>
+                  <div class="flow-sub">جریان روان و حذف مراحل اضافه</div>
+                </div>
+                <div class="flow-arrow">←</div>
+                <div class="flow-card">
+                  <span class="flow-step-badge">گام ۴</span>
+                  <div class="flow-title">تدوین سند معماری و بسته‌های اقدام</div>
+                  <div class="flow-sub">تحویل خروجی نهایی به کارفرما</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RED VERTICAL SCOPE BOUNDARY -->
+            <div class="zone-divider">
+              <div class="zone-divider-pill">مرز پایان<br/>قلمرو پروژه</div>
+            </div>
+
+            <!-- OUT-OF-SCOPE ZONE (Card 5) -->
+            <div class="zone-out">
+              <div class="zone-label-out">
+                <i class="dot" style="background:var(--red)"></i>
+                <span>خارج از قلمرو پروژه (در اختیار کارفرما)</span>
+              </div>
+              <div class="flow-card is-out">
+                <span class="flow-step-badge">گام ۵</span>
+                <div class="flow-title">تصویب، ابلاغ و پیاده‌سازی بهبودها</div>
+                <div class="flow-sub">در اختیار مدیریت و واحدهای اجرایی کسرا</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 3 Action Waves (Green / Orange / Blue) -->
+          <div class="waves-grid">
+            <div class="card wave-card w-green">
+              <div class="wave-badge">موج فوری · تا ۱ ماه</div>
+              <p class="wave-desc">اقدامات سریع و کم‌اصطکاک جهت حذف گلوگاه‌های آشکار پس از ابلاغ مدیریت.</p>
+            </div>
+            <div class="card wave-card w-orange">
+              <div class="wave-badge">موج هدفمند · ۱ تا ۳ ماه</div>
+              <p class="wave-desc">هم‌ترازی نقش‌ها، استانداردسازی فرم‌ها و توسعه سامانه‌های موجود</p>
+            </div>
+            <div class="card wave-card w-blue">
+              <div class="wave-badge">موج تحولی · بیش از ۳ ماه</div>
+              <p class="wave-desc">یکپارچه‌سازی ساختاری، خودکارسازی عمیق و بازآرایی زیرساختی کلان.</p>
+            </div>
+          </div>
+
+          <!-- Bottom Single-Line Emphasis Strip -->
+          <div class="s2-emphasis">کسب دستاوردهای سریع و ملموس در ۳۰ روز اول پس از تصویب و ابلاغ مدیریت در اجرای بسته‌های اقدام تجویزی فوری</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 3: گزارش میدانی -->
+    <section class="slide" id="slide-2">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">گزارش میدانی</div>
+            <h2 class="slide-title">مشارکت سازمانی و گردآوری داده‌های واقعی</h2>
+            <p class="slide-sub">مبتنی بر جلسات کشف و مصاحبه‌های ساختاریافته با ذی‌نفعان و مجریان فرآیندها</p>
+          </div>
+        </div>
+
+        <div class="s3-layout">
+          <div class="s3-kpis">
+            <div class="card s3-kpi">
+              <div class="s3-kpi-val">۱۹ جلسه</div>
+              <div class="s3-kpi-lbl">مجموع جلسات برگزارشده</div>
+            </div>
+            <div class="card s3-kpi">
+              <div class="s3-kpi-val">۲۶.۵ ساعت</div>
+              <div class="s3-kpi-lbl">مجموع ساعت-جلسه</div>
+            </div>
+            <div class="card s3-kpi">
+              <div class="s3-kpi-val">۶۷ نفرساعت</div>
+              <div class="s3-kpi-lbl">نفرساعت مشارکت تیمی</div>
+            </div>
+            <div class="card s3-kpi">
+              <div class="s3-kpi-val">۸ دپارتمان</div>
+              <div class="s3-kpi-lbl">واحدهای مصاحبه‌شونده</div>
+            </div>
+            <div class="card s3-kpi">
+              <div class="s3-kpi-val">۱۶ نفر</div>
+              <div class="s3-kpi-lbl">ذی‌نفعان و مجریان فرآیند</div>
+            </div>
+          </div>
+
+          <div class="card s3-depts-card">
+            <div class="card-section-title">۸ دپارتمان مشارکت‌کننده در فاز کشف و تحلیل</div>
+            <div class="s3-depts-grid">
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg></div>
+                <span>HR (منابع انسانی)</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2"/></svg></div>
+                <span>مالی و جمعداری اموال</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg></div>
+                <span>توسعه کسب‌وکار</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></div>
+                <span>پشتیبانی مشتریان</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg></div>
+                <span>فناوری اطلاعات (IT)</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4 8 4v14"/></svg></div>
+                <span>اداری</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg></div>
+                <span>تسهیلات کارکنان</span>
+              </div>
+              <div class="dept-tile">
+                <div class="dept-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg></div>
+                <span>شرکت نکسوس (Nexus)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="card s3-tool-card">
+            <span class="s3-tool-text">جمع‌آوری تکمیلی اطلاعات میدانی با ابزار تعاملی آنلاین (هاب ۴ فرم نقش‌محور)</span>
+            <a href="https://shahabkhanalizadeh-debug.github.io/Form1-KasraCo/" target="_blank" rel="noopener noreferrer" class="s3-hub-btn">
+              <span>باز کردن هاب ۴ فرم تعاملی ↗</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 4: پیشرفت پروژه -->
+    <section class="slide" id="slide-3">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">پیشرفت پروژه</div>
+            <h2 class="slide-title">داشبورد پیشرفت ۹ فرآیند دامنه اول و برآورد تکمیل</h2>
+          </div>
+        </div>
+
+        <div class="s4-layout">
+          <div class="s4-top">
+            <!-- Radial Gauge Card -->
+            <div class="card gauge-card">
+              <div class="gauge-ring">
+                <svg viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="40" fill="none" stroke="rgba(148,163,184,0.16)" stroke-width="10"/>
+                  <circle id="gaugeArc" cx="50" cy="50" r="40" fill="none" stroke="#10B981" stroke-width="10"
+                          stroke-linecap="round" stroke-dasharray="251.33" stroke-dashoffset="251.33"
+                          style="transition: stroke-dashoffset 800ms var(--ease);"/>
+                </svg>
+                <div class="gauge-val">۷۵.۶٪</div>
+              </div>
+              <div class="gauge-info">
+                <h4>پیشرفت وزنی کل معماری</h4>
+                <p>در دامنه اول — ۹ فرآیند</p>
+              </div>
+            </div>
+
+            <!-- 6-Step Funnel Bar Chart Card -->
+            <div class="card funnel-card">
+              <div class="f-row">
+                <span class="f-row-lbl">گام ۱: کشف موجود</span>
+                <div class="f-track"><div class="f-fill" data-w="100%"></div></div>
+                <span class="f-count">۹ فرآیند</span>
+              </div>
+              <div class="f-row">
+                <span class="f-row-lbl">گام ۲: تحلیل ناب</span>
+                <div class="f-track"><div class="f-fill" data-w="100%"></div></div>
+                <span class="f-count">۹ فرآیند</span>
+              </div>
+              <div class="f-row">
+                <span class="f-row-lbl">گام ۳: طراحی مطلوب</span>
+                <div class="f-track"><div class="f-fill" data-w="77.8%"></div></div>
+                <span class="f-count">۷ فرآیند</span>
+              </div>
+              <div class="f-row">
+                <span class="f-row-lbl">گام ۴: پیش‌نویس سند</span>
+                <div class="f-track"><div class="f-fill" data-w="55.6%"></div></div>
+                <span class="f-count">۵ فرآیند</span>
+              </div>
+              <div class="f-row">
+                <span class="f-row-lbl">گام ۵: نهایی‌سازی</span>
+                <div class="f-track"><div class="f-fill is-amber" data-w="44.4%"></div></div>
+                <span class="f-count">۴ در حال انجام</span>
+              </div>
+              <div class="f-scope-sep"><span>مرز قلمرو مشاور</span></div>
+              <div class="f-row">
+                <span class="f-row-lbl" style="color:var(--red-soft);">گام ۶: تصویب و ابلاغ</span>
+                <div class="f-track"><div class="f-fill is-red" data-w="0%"></div></div>
+                <span class="f-count" style="color:var(--red-soft);">۰ (کارفرما)</span>
+              </div>
+            </div>
+
+            <!-- Forecast Card -->
+            <div class="card forecast-card">
+              <span class="fc-badge">برآورد تکمیل کل ۹ فرآیند تا پایان گام ۵</span>
+              <div class="fc-val">۱۴ تا ۱۸ روز کاری</div>
+              <p class="fc-desc">برآورد مبتنی بر سرعت واقعی ۱.۵ ماه گذشته و همپوشانی غیرخطی گام نهایی‌سازی با مراحل پیشین.</p>
+            </div>
+          </div>
+
+          <!-- Clean Pipeline Matrix -->
+          <div class="card matrix-card">
+            <div class="matrix-toolbar">
+              <span style="font-size:12.5px; font-weight:800;">ماتریس وضعیت ۹ فرآیند × ۶ گام</span>
+              <div class="filter-pills">
+                <button class="filter-pill active" data-filter="all">همه (۹)</button>
+                <button class="filter-pill" data-filter="final">در حال نهایی‌سازی (۴)</button>
+                <button class="filter-pill" data-filter="draft">پیش‌نویس (۱)</button>
+                <button class="filter-pill" data-filter="tobe">طراحی مطلوب (۲)</button>
+                <button class="filter-pill" data-filter="lean">تحلیل ناب (۲)</button>
+              </div>
+            </div>
+
+            <div class="m-table-head">
+              <div>نام فرآیند</div>
+              <div>گام ۱</div>
+              <div>گام ۲</div>
+              <div>گام ۳</div>
+              <div>گام ۴</div>
+              <div>گام ۵</div>
+              <div class="m-col-6">گام ۶ (کارفرما)</div>
+            </div>
+
+            <div class="m-rows" id="matrixRows"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 5: نمایی از نتایج پروژه (PR-06 + STACKED VERTICAL 5D RADAR) -->
+    <section class="slide" id="slide-4">
+      <div class="slide-inner">
+        <div class="slide-header">
+          <div>
+            <div class="eyebrow">نمایی از نتایج پروژه</div>
+            <h2 class="slide-title">نمای مدیریتی از ناب‌سازی فرآیند آفبوردینگ و خروج نیرو <span style="font-size:13px; padding:2px 9px; border-radius:6px; background:var(--teal-dim); border:1px solid var(--teal-border); color:var(--teal-soft); vertical-align:middle; margin-right:6px;">PR-06</span></h2>
+          </div>
+          <div class="s5-header-actions">
+            <a href="فرآیند آفبوردینگ مدیریتی.pdf" target="_blank" download class="pdf-pill-btn primary">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+              <span>مشاهده / دانلود سند PDF</span>
+            </a>
+            <button class="pdf-pill-btn secondary" id="btnLocalPdf">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <span>باز کردن محلی PDF</span>
+            </button>
+            <input type="file" id="localPdfInput" accept=".pdf" style="display:none;" />
+          </div>
+        </div>
+
+        <div class="s5-grid">
+          <!-- RIGHT COLUMN -->
+          <div class="s5-right-col">
+            <!-- 4 KPI Cards (2×2) -->
+            <div class="s5-kpis-2x2">
+              <div class="card s5-kpi">
+                <div class="s5-kpi-val c-em">۱۲ ← ۸ ایستگاه</div>
+                <div class="s5-kpi-lbl">۳۳٪ کاهش مراحل</div>
+              </div>
+              <div class="card s5-kpi">
+                <div class="s5-kpi-val c-em">۳ ← ۰ گام</div>
+                <div class="s5-kpi-lbl">حذف کامل کار اضافه</div>
+              </div>
+              <div class="card s5-kpi">
+                <div class="s5-kpi-val c-blue">۷ ← ۴ بار</div>
+                <div class="s5-kpi-lbl">۴۳٪ کاهش دست‌به‌دست</div>
+              </div>
+              <div class="card s5-kpi">
+                <div class="s5-kpi-val c-amber">۴۴٪ (۴ از ۹)</div>
+                <div class="s5-kpi-lbl">بسته‌های فوری موج ۱</div>
+              </div>
+            </div>
+
+            <!-- Value Mix Card (Color Legend ONLY, NO percentages in legend) -->
+            <div class="card s5-card">
+              <div class="s5-card-title">تحول ترکیب ارزش ایستگاه‌ها (AS-IS ← TO-BE)</div>
+              <div class="val-bar-row">
+                <span class="val-bar-lbl">وضع موجود (۱۲ ایستگاه)</span>
+                <div class="val-bar-track">
+                  <div class="seg va" style="width:17%;">۱۷٪</div>
+                  <div class="seg bva" style="width:58%;">۵۸٪</div>
+                  <div class="seg nva" style="width:25%;">۲۵٪</div>
+                </div>
+              </div>
+              <div class="val-bar-row">
+                <span class="val-bar-lbl">وضع مطلوب (۸ ایستگاه)</span>
+                <div class="val-bar-track">
+                  <div class="seg va" style="width:25.4%;">۳۸٪</div>
+                  <div class="seg bva" style="width:41.6%;">۶۳٪</div>
+                  <div class="seg-removed" style="width:33%;">۳۳٪- کاهش</div>
+                </div>
+              </div>
+              <div class="color-legend">
+                <span><i class="dot" style="background:var(--emerald)"></i>ارزش‌افزا (VA)</span>
+                <span><i class="dot" style="background:var(--blue)"></i>الزامی و کنترلی (BVA)</span>
+                <span><i class="dot" style="background:#EA580C"></i>کار اضافه (NVA)</span>
+              </div>
+            </div>
+
+            <!-- 3 Action Waves Summary Card -->
+            <div class="card s5-card">
+              <div class="s5-card-title">بسته‌های اقدام تجویزی — ۹ بسته</div>
+              <div class="waves-seg-bar">
+                <div style="width:44.4%; background:var(--emerald);"></div>
+                <div style="width:22.2%; background:var(--amber);"></div>
+                <div style="width:33.4%; background:var(--blue);"></div>
+              </div>
+              <div class="waves-chips">
+                <div class="w-chip g">موج ۱ (فوری): ۴ بسته</div>
+                <div class="w-chip o">موج ۲ (هدفمند): ۲ بسته</div>
+                <div class="w-chip b">موج ۳ (تحولی): ۳ بسته</div>
+              </div>
+            </div>
+
+            <!-- Root Causes Compact Card -->
+            <div class="card s5-card" style="flex:1; justify-content:space-between;">
+              <div class="s5-card-title">ریشه‌های ۱۷ مصداق اتلاف در ۴ نقطه اهرمی</div>
+              <div class="rc-list">
+                <div class="rc-item">
+                  <span class="rc-name">ابهام مسئولیت و رویه</span>
+                  <div class="rc-track"><div class="rc-fill" style="width:35%"></div></div>
+                  <span class="rc-val">۶ مورد (۳۵٪)</span>
+                </div>
+                <div class="rc-item">
+                  <span class="rc-name">معطلی و گلوگاه</span>
+                  <div class="rc-track"><div class="rc-fill" style="width:24%"></div></div>
+                  <span class="rc-val">۴ مورد (۲۴٪)</span>
+                </div>
+                <div class="rc-item">
+                  <span class="rc-name">مراحل اضافه و دست‌به‌دست</span>
+                  <div class="rc-track"><div class="rc-fill" style="width:18%"></div></div>
+                  <span class="rc-val">۳ مورد (۱۸٪)</span>
+                </div>
+                <div class="rc-item">
+                  <span class="rc-name">ضعف ابزار و سامانه</span>
+                  <div class="rc-track"><div class="rc-fill" style="width:18%"></div></div>
+                  <span class="rc-val">۳ مورد (۱۸٪)</span>
+                </div>
+                <div class="rc-item">
+                  <span class="rc-name">نقص ورودی و دوباره‌کاری</span>
+                  <div class="rc-track"><div class="rc-fill" style="width:6%"></div></div>
+                  <span class="rc-val">۱ مورد (۶٪)</span>
+                </div>
+              </div>
+              <div class="rc-footer-chips">
+                <span>گسست سامانه: <strong>۹ ← ۲</strong></span>
+                <span style="opacity:0.4;">·</span>
+                <span>حلقه‌های بازگشت: <strong>۰ ← ۰</strong></span>
+              </div>
+            </div>
+          </div>
+
+          <!-- LEFT COLUMN: 5D RADAR CARD (RADAR ON TOP, BARS STRICTLY BELOW) -->
+          <div class="card radar-card">
+            <div class="radar-head">
+              <div>
+                <div class="radar-head-title">رادار ۵ بعدی سلامت جریان «آفبوردینگ و خروج نیرو»</div>
+                <div class="radar-head-sub">قید محدودکننده فعلی: خلوص ارزش (سهم VA) (۳۸ از ۱۰۰)</div>
+              </div>
+              <div class="radar-badges">
+                <span class="radar-score-pill">شاخص کل: <span style="color:var(--red-soft)">۴۴</span> ← <span style="color:var(--emerald)">۸۲</span> از ۱۰۰</span>
+                <span class="radar-plus-pill">+۳۸</span>
+              </div>
+            </div>
+
+            <!-- TOP: Pentagon Radar Chart with Absolute HTML Labels -->
+            <div class="radar-stage">
+              <svg id="radarSvg" viewBox="0 0 260 260" xmlns="http://www.w3.org/2000/svg" aria-label="نمودار رادار ۵ بعدی سلامت جریان"></svg>
+              <div class="r-lbl r-pos-0">
+                <span class="r-lbl-t">خلوص ارزش (VA)</span>
+                <span class="r-lbl-p"><span class="red">۱۷</span> ← <span class="em">۳۸</span></span>
+              </div>
+              <div class="r-lbl r-pos-1">
+                <span class="r-lbl-t">آزادی از صف ساختاری</span>
+                <span class="r-lbl-p"><span class="red">۶۷</span> ← <span class="em">۱۰۰</span></span>
+              </div>
+              <div class="r-lbl r-pos-2">
+                <span class="r-lbl-t">سلامت عبور اول</span>
+                <span class="r-lbl-p"><span class="red">۱۰</span> ← <span class="em">۱۰۰</span></span>
+              </div>
+              <div class="r-lbl r-pos-3">
+                <span class="r-lbl-t">پیوستگی سازمانی</span>
+                <span class="r-lbl-p"><span class="red">۶۸</span> ← <span class="em">۸۴</span></span>
+              </div>
+              <div class="r-lbl r-pos-4">
+                <span class="r-lbl-t">یکپارچگی بستر</span>
+                <span class="r-lbl-p"><span class="red">۵۷</span> ← <span class="em">۸۹</span></span>
+              </div>
+            </div>
+
+            <div class="radar-legend">
+              <span class="red">-- وضع موجود (۴۴)</span>
+              <span class="em">— وضع مطلوب (۸۲)</span>
+            </div>
+
+            <!-- BOTTOM: 5 Dual Comparison Bars Strictly BELOW Radar -->
+            <div class="radar-bars-section">
+              <div class="radar-bars-title">مقایسه ۵ محور مستقل سلامت جریان</div>
+              <div class="radar-bars-list" id="radarBars"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SLIDE 6: گام بعدی -->
+    <section class="slide" id="slide-5">
+      <div class="slide-inner">
+        <div class="slide-header" style="justify-content:center; text-align:center;">
+          <div>
+            <div class="eyebrow">گام بعدی</div>
+            <h2 class="slide-title">دو مسیر موازی تا تکمیل معماری و آغاز تحقق دستاوردها</h2>
+          </div>
+        </div>
+
+        <div class="s6-layout">
+          <div class="s6-cards">
+            <!-- Right Card: Architecture Team -->
+            <div class="card track-card t-arch">
+              <div class="track-badge">مسیر تیم معماری · ۱۴ تا ۱۸ روز کاری</div>
+              <ol class="track-steps">
+                <li><span class="t-num">۱</span><span>نهایی‌سازی ۴ سند آماده (جذب، آنبوردینگ، خدمات منابع انسانی، آفبوردینگ)</span></li>
+                <li><span class="t-num">۲</span><span>پیشبرد فرآیند حقوق و دستمزد از پیش‌نویس به سند نهایی</span></li>
+                <li><span class="t-num">۳</span><span>تدوین اسناد معماری فرآیندهای تدارکات و خرید و جمعداری اموال</span></li>
+                <li><span class="t-num">۴</span><span>طراحی فرآیند مطلوب و تدوین سند برای تسهیلات کارکنان و مالی و پرداخت</span></li>
+              </ol>
+            </div>
+
+            <!-- Left Card: Client / Management -->
+            <div class="card track-card t-client">
+              <div class="track-badge">مسیر تصمیم و اجرا · کارفرما</div>
+              <ol class="track-steps">
+                <li><span class="t-num">۱</span><span>بررسی، تصویب و ابلاغ اسناد نهایی‌شده فرآیندها توسط مدیریت ارشد</span></li>
+                <li><span class="t-num">۲</span><span>تخصیص مالکین اجرایی و آغاز موج ۱ (فوری) در ۳۰ روز اول پس از ابلاغ</span></li>
+                <li><span class="t-num">۳</span><span>پیگیری مصوبات، تفویض اختیارات و برنامه‌ریزی موج ۲ (هدفمند) و موج ۳ (تحولی)</span></li>
+                <li><span class="t-num">۴</span><span>اندازه‌گیری شاخص‌های واقعی پس از پیاده‌سازی و پایش تحقق دستاوردها</span></li>
+              </ol>
+            </div>
+          </div>
+
+          <div class="s6-restart-wrap">
+            <button class="btn-restart" id="btnRestart">بازگشت به آغاز ارائه ↺</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- OVERVIEW GRID MODAL (KEY: G) -->
+  <div class="modal-overlay" id="gridModal" role="dialog" aria-modal="true" aria-label="فهرست اسلایدها">
+    <div class="card modal-box">
+      <div class="modal-head">
+        <span>نمای کلی اسلایدهای ارائه</span>
+        <button class="icon-btn" id="closeGrid">بستن <span class="kbd">Esc</span></button>
+      </div>
+      <div class="modal-grid" id="gridCards"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      const fa = (v) => String(v).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[d]);
+
+      const SLIDE_TITLES = [
+        'آغاز',
+        'چارچوب معماری ناب',
+        'گزارش میدانی',
+        'پیشرفت پروژه',
+        'نمایی از نتایج پروژه',
+        'گام بعدی'
+      ];
+
+      const PROCESSES = [
+        { name: 'جذب و استخدام نیرو',           s: ['d','d','d','d','w'], cat: 'final' },
+        { name: 'آنبوردینگ نیروی جدید',         s: ['d','d','d','d','w'], cat: 'final' },
+        { name: 'مدیریت خدمات منابع انسانی',    s: ['d','d','d','d','w'], cat: 'final' },
+        { name: 'آفبوردینگ و خروج نیرو (PR-06)',s: ['d','d','d','d','w'], cat: 'final', jump: true },
+        { name: 'حقوق و دستمزد',                s: ['d','d','d','d','o'], cat: 'draft' },
+        { name: 'تدارکات و خرید',               s: ['d','d','d','o','o'], cat: 'tobe'  },
+        { name: 'جمعداری اموال',                s: ['d','d','d','o','o'], cat: 'tobe'  },
+        { name: 'ارائه تسهیلات کارکنان',        s: ['d','d','o','o','o'], cat: 'lean'  },
+        { name: 'مالی و پرداخت',                s: ['d','d','o','o','o'], cat: 'lean'  }
+      ];
+
+      const RADAR_DATA = [
+        { label: 'خلوص ارزش (سهم VA)',      asis: 17, tobe: 38,  delta: '+۲۱' },
+        { label: 'آزادی از صف ساختاری',     asis: 67, tobe: 100, delta: '+۳۳' },
+        { label: 'سلامت عبور اول',          asis: 10, tobe: 100, delta: '+۹۰' },
+        { label: 'پیوستگی سازمانی',         asis: 68, tobe: 84,  delta: '+۱۶' },
+        { label: 'یکپارچگی بستر و پایداری', asis: 57, tobe: 89,  delta: '+۳۲' }
+      ];
+
+      let current = 0;
+      const slides = Array.from(document.querySelectorAll('.slide'));
+      const tabs = Array.from(document.querySelectorAll('.nav-tab'));
+      const indicator = document.getElementById('slideIndicator');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const gridModal = document.getElementById('gridModal');
+      const toastEl = document.getElementById('toast');
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add('show');
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => toastEl.classList.remove('show'), 2800);
+      }
+
+      function animateSlide4() {
+        const arc = document.getElementById('gaugeArc');
+        if (arc) {
+          arc.style.strokeDashoffset = '251.33';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => {
+              arc.style.strokeDashoffset = String(251.33 * (1 - 0.756));
+            });
+          });
+        }
+        document.querySelectorAll('#slide-3 .f-fill').forEach((el) => {
+          const target = el.dataset.w || '0%';
+          el.style.width = '0%';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => { el.style.width = target; });
+          });
+        });
+      }
+
+      function animateSlide5Bars() {
+        document.querySelectorAll('#radarBars [data-w]').forEach((el) => {
+          const target = el.dataset.w || '0%';
+          el.style.width = '0%';
+          requestAnimationFrame(() => {
+            requestAnimationFrame(() => { el.style.width = target; });
+          });
+        });
+      }
+
+      function goTo(idx) {
+        if (idx < 0 || idx >= SLIDE_TITLES.length) return;
+        current = idx;
+        slides.forEach((s, i) => s.classList.toggle('active', i === idx));
+        tabs.forEach((t, i) => t.classList.toggle('active', i === idx));
+        indicator.textContent = `${fa(idx + 1)} / ${fa(SLIDE_TITLES.length)}`;
+        btnPrev.disabled = idx === 0;
+        btnNext.disabled = idx === SLIDE_TITLES.length - 1;
+        document.querySelectorAll('.mini-slide').forEach((m, i) => m.classList.toggle('active', i === idx));
+        if (idx === 3) animateSlide4();
+        if (idx === 4) animateSlide5Bars();
+      }
+
+      tabs.forEach((t) => t.addEventListener('click', () => goTo(parseInt(t.dataset.slide, 10))));
+      document.getElementById('brandHome').addEventListener('click', () => goTo(0));
+      document.getElementById('btnStart').addEventListener('click', () => goTo(1));
+      document.getElementById('btnRestart').addEventListener('click', () => goTo(0));
+      btnPrev.addEventListener('click', () => goTo(current - 1));
+      btnNext.addEventListener('click', () => goTo(current + 1));
+
+      /* Grid Modal */
+      const gridCards = document.getElementById('gridCards');
+      SLIDE_TITLES.forEach((title, idx) => {
+        const b = document.createElement('button');
+        b.className = 'mini-slide' + (idx === 0 ? ' active' : '');
+        b.innerHTML = `<div class="mini-num">اسلاید ${fa(idx + 1)}</div><div class="mini-title">${title}</div>`;
+        b.addEventListener('click', () => { goTo(idx); gridModal.classList.remove('open'); });
+        gridCards.appendChild(b);
+      });
+
+      const toggleGrid = () => gridModal.classList.toggle('open');
+      document.getElementById('btnGrid').addEventListener('click', toggleGrid);
+      document.getElementById('closeGrid').addEventListener('click', () => gridModal.classList.remove('open'));
+      gridModal.addEventListener('click', (e) => { if (e.target === gridModal) gridModal.classList.remove('open'); });
+
+      /* Fullscreen */
+      const toggleFS = () => {
+        if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
+        else document.exitFullscreen?.().catch(() => {});
+      };
+      document.getElementById('btnFullscreen').addEventListener('click', toggleFS);
+
+      /* Keyboard Navigation (RTL-aware, NO N shortcut) */
+      document.addEventListener('keydown', (e) => {
+        const tag = (e.target && e.target.tagName) || '';
+        if (tag === 'INPUT' || tag === 'TEXTAREA') return;
+        if (e.key === 'Escape') { gridModal.classList.remove('open'); return; }
+        if (gridModal.classList.contains('open')) return;
+        if (e.key === 'ArrowLeft' || e.key === ' ') { e.preventDefault(); goTo(current + 1); }
+        else if (e.key === 'ArrowRight') { e.preventDefault(); goTo(current - 1); }
+        else if (e.key >= '1' && e.key <= '6') { goTo(parseInt(e.key, 10) - 1); }
+        else if (e.key.toLowerCase() === 'g') { toggleGrid(); }
+        else if (e.key.toLowerCase() === 'f') { toggleFS(); }
+      });
+
+      /* Slide 4: Render 9-Process Matrix */
+      const matrixRows = document.getElementById('matrixRows');
+      function renderMatrix(filter) {
+        const list = filter === 'all' ? PROCESSES : PROCESSES.filter((p) => p.cat === filter);
+        matrixRows.innerHTML = list.map((p) => {
+          const cells = p.s.map((st) => {
+            if (st === 'd') return `<div class="m-cell"><span class="node done" title="تکمیل">✓</span></div>`;
+            if (st === 'w') return `<div class="m-cell"><span class="node wip" title="در دست بررسی و نهایی‌سازی">◐</span></div>`;
+            return `<div class="m-cell"><span class="node wait" title="در نوبت">○</span></div>`;
+          }).join('');
+          const jump = p.jump ? `<button class="jump-results-btn" id="jumpPR06">نتایج ←</button>` : '';
+          return `
+            <div class="m-row">
+              <div class="m-proc-name"><span>${p.name}</span>${jump}</div>
+              ${cells}
+              <div class="m-cell m-cell-6">—</div>
+            </div>
+          `;
+        }).join('');
+        const jb = document.getElementById('jumpPR06');
+        if (jb) jb.addEventListener('click', () => goTo(4));
+      }
+
+      document.querySelectorAll('.filter-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.filter-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderMatrix(btn.dataset.filter);
+        });
+      });
+      renderMatrix('all');
+
+      /* Slide 5: Render 5D Pentagon Radar SVG (Labels are absolute HTML) */
+      (function buildRadar() {
+        const svg = document.getElementById('radarSvg');
+        const cx = 130, cy = 130, R = 104;
+        const angles = [-90, -18, 54, 126, 198].map((d) => (d * Math.PI) / 180);
+        const pt = (r, i) => [cx + r * Math.cos(angles[i]), cy + r * Math.sin(angles[i])];
+
+        let html = '';
+        [25, 50, 75, 100].forEach((lvl) => {
+          const r = (lvl / 100) * R;
+          const pts = angles.map((_, i) => pt(r, i).join(',')).join(' ');
+          html += `<polygon points="${pts}" fill="${lvl === 100 ? 'rgba(6,16,30,0.45)' : 'none'}" stroke="rgba(148,163,184,0.20)" stroke-width="1"/>`;
+        });
+        angles.forEach((_, i) => {
+          const [x, y] = pt(R, i);
+          html += `<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="rgba(148,163,184,0.20)" stroke-width="1"/>`;
+        });
+        [25, 50, 75, 100].forEach((lvl) => {
+          html += `<text x="${cx + 4}" y="${cy - (lvl / 100) * R - 2}" fill="#64748B" font-size="8.5" font-weight="700" font-family="Vazirmatn">${fa(lvl)}</text>`;
+        });
+
+        const tobePts = RADAR_DATA.map((d, i) => pt((d.tobe / 100) * R, i));
+        const asisPts = RADAR_DATA.map((d, i) => pt((d.asis / 100) * R, i));
+
+        html += `<polygon points="${tobePts.map((p) => p.join(',')).join(' ')}" fill="rgba(16,185,129,0.20)" stroke="#10B981" stroke-width="2.2"/>`;
+        html += `<polygon points="${asisPts.map((p) => p.join(',')).join(' ')}" fill="rgba(239,68,68,0.16)" stroke="#EF4444" stroke-width="2" stroke-dasharray="5 4"/>`;
+
+        tobePts.forEach(([x, y]) => { html += `<circle cx="${x}" cy="${y}" r="3.8" fill="#10B981" stroke="#040B14" stroke-width="1.3"/>`; });
+        asisPts.forEach(([x, y]) => { html += `<circle cx="${x}" cy="${y}" r="3.4" fill="#EF4444" stroke="#040B14" stroke-width="1.3"/>`; });
+
+        svg.innerHTML = html;
+
+        /* 5 Dual Bars Strictly BELOW Radar */
+        document.getElementById('radarBars').innerHTML = RADAR_DATA.map((d) => `
+          <div class="rb-row">
+            <div class="rb-head">
+              <span class="rb-name">${d.label}</span>
+              <span class="rb-nums">
+                <span class="red">${fa(d.asis)}</span>
+                <span style="color:var(--text-dim)">←</span>
+                <span class="em">${fa(d.tobe)}</span>
+                <span class="rb-badge">${d.delta}</span>
+              </span>
+            </div>
+            <div class="rb-tracks">
+              <div class="rb-track"><div class="rb-fill-red" data-w="${d.asis}%"></div></div>
+              <div class="rb-track"><div class="rb-fill-em" data-w="${d.tobe}%"></div></div>
+            </div>
+          </div>
+        `).join('');
+      })();
+
+      /* Slide 5: Local PDF Picker */
+      const btnLocalPdf = document.getElementById('btnLocalPdf');
+      const localPdfInput = document.getElementById('localPdfInput');
+      btnLocalPdf.addEventListener('click', () => localPdfInput.click());
+      localPdfInput.addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const url = URL.createObjectURL(file);
+        window.open(url, '_blank', 'noopener,noreferrer');
+        showToast('فایل PDF در تب جدید باز شد');
+        e.target.value = '';
+      });
+
+      goTo(0);
+    })();
+  </script>
+</body>
+</html>
